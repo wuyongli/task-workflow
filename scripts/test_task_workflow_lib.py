@@ -2667,22 +2667,24 @@ class SyncTaskTests(unittest.TestCase):
         self.assertIn("working tree has uncommitted changes", result["reason"])
         self.assertIn("M demo.txt", result["stdout"])
 
-    def test_run_sync_job_reports_merge_failure_without_auto_repair(self) -> None:
+    def test_run_sync_job_reports_non_conflict_merge_failure(self) -> None:
         repo_path = Path("/tmp/demo-repo")
         with (
             mock.patch.object(sync_script, "read_current_branch", return_value="feature-branch"),
             mock.patch.object(sync_script, "read_status_short", return_value=""),
+            mock.patch.object(sync_script, "_read_merge_head", return_value=""),
             mock.patch.object(sync_script, "resolve_origin_default_branch", return_value="master"),
             mock.patch.object(
                 sync_script,
                 "_run_git_command",
                 side_effect=[
                     subprocess.CompletedProcess(args=["git", "fetch"], returncode=0, stdout="fetch-ok\n", stderr=""),
+                    subprocess.CompletedProcess(args=["git", "rev-parse"], returncode=0, stdout="a" * 40, stderr=""),
                     subprocess.CompletedProcess(
                         args=["git", "merge"],
                         returncode=1,
-                        stdout="Auto-merging demo.txt\nCONFLICT (content): Merge conflict in demo.txt\n",
-                        stderr="",
+                        stdout="",
+                        stderr="fatal: refusing to merge unrelated histories\n",
                     ),
                 ],
             ) as run_git_command,
@@ -2698,8 +2700,8 @@ class SyncTaskTests(unittest.TestCase):
         self.assertEqual(result["repo_key"], "demo-repo")
         self.assertEqual(result["status"], "failed")
         self.assertIn("git merge failed against origin/master", result["reason"])
-        self.assertIn("CONFLICT (content)", result["stdout"])
-        self.assertEqual(run_git_command.call_count, 2)
+        self.assertIn("unrelated histories", result["stderr"])
+        self.assertEqual(run_git_command.call_count, 3)
 
 
 class CleanDevelopTaskTests(unittest.TestCase):

@@ -42,7 +42,7 @@ description: "当处理 /Users/wuyongli/Documents/sg-project/_workspace 下的�
 | `progress` | 更新机器事实、当前摘要、方案与执行记录 | [文档：Progress](references/docs-model.md#progress) |
 | `mode auto` / `mode manual` | 切换当前任务空间执行模式 | [自动模式](references/auto-mode.md) |
 | `publish [目标...]` | 发布指定仓库到测试服 | [发布：Publish](references/publish-sync.md#publish) |
-| `sync [目标...]` | 同步各仓库远程主线 | [发布：Sync](references/publish-sync.md#sync) |
+| `sync [目标...]` | 合入主线，自动解决明确冲突、验证、提交并推送；各仓独立推进 | [发布：Sync](references/publish-sync.md#sync) |
 | `pr [目标...]` | 自动提交、推送选中仓库的本任务改动，再创建或复用 PR；参数见参考 | [发布：PR](references/publish-sync.md#pr) |
 | 保存 / 提交 / 推送到远程 | 只保存当前任务改动 | [Save / Push](references/publish-sync.md#save--push)、[保存边界](references/verification.md#save-only-边界) |
 | `clean-develop [目标...]` | 删除指定仓库的本地 develop | [Clean Develop](references/publish-sync.md#clean-develop) |
@@ -111,7 +111,7 @@ description: "当处理 /Users/wuyongli/Documents/sg-project/_workspace 下的�
 - 独立要求“提交到远程 / 推送一下 / 保存代码”按 save-only 处理：不顺带测试、准备依赖、审查、创建 PR、发布或标记完成；同时明确要求验证或审查时执行相应动作。
 - 明确创建 PR 即包含选中仓库本任务改动的必要验证、提交与普通推送授权，不因尚未 commit 重复询问；查看状态仍只读。默认 WIP、配套端标题、日期和 BBS 关联按 PR 参考执行，不自动合并或关闭 PR；无关改动和失败边界按参考处理。
 - 普通 publish 先对相同目标调用 clean-develop，只处理本地 develop；develop 发布冲突 / 重试现场按发布参考保留并处理，不删除现场。前端和后端成功都需明确成功信号或匹配本次执行的成功日志，证据不足为 `UNCERTAIN`，不盲目重发。普通 publish 只发布并逐仓报告结果，不自动流转 Bug 状态，也不发送钉钉通知；Bug 交测只在 `bug` 流程或用户同轮明确要求“发布并交测 / 通知测试人员”时执行，本轮只发布等更窄限制优先。
-- 独立 sync 的冲突或异常只报告事实，保留现场，不自动修代码或解决冲突。它与发布中的 develop 冲突处理规则不同。
+- `sync` 包含本任务所选仓库的主线合入、明确冲突处理、必要验证、提交及普通推送授权。AI 自行判断冲突；逻辑取舍或无法明确判断时只暂停该仓库并保留现场，其它仓库继续。分仓准备、冲突接续和验证后收尾按 [Sync](references/publish-sync.md#sync) 执行，本轮更窄限制优先。
 
 ### 审查
 
