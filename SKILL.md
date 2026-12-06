@@ -49,7 +49,7 @@ description: "当处理 /Users/wuyongli/Documents/sg-project/_workspace 下的�
 | `mysql <目标后端>` | 显式切换本地共享 MySQL 数据目录 | [运行环境：MySQL](references/runtime.md#mysql) |
 | `review [目标...]` / `codeview [目标...]` | 默认完整 Review | [审查](references/review.md) |
 | `review --code-only [目标...]` | 新上下文只读审查，按改动范围并行，主 Agent 接续已授权修改 | [审查：Code Only](references/review.md#code-only-流程) |
-| `fix <姓名> [目标...] [最近N条]` | 读取该人的 PR 意见、复核、修复明确问题、推送并按每个 PR 单独钉钉回复；也接受只发送现有处理结果（不重新修复），只读消息时不发送；默认最近 10 条单聊消息 | [外部审查意见](references/review-feedback.md) |
+| `fix <姓名> [目标...] [最近N条]` | 读取 PR 意见、复核修复、验证推送，回写对应 PR 结果评论并逐 PR 钉钉回复；也接受只发送现有结果；默认最近 10 条单聊消息 | [外部审查意见](references/review-feedback.md) |
 | `complete` | 标记当前阶段完成并停止任务 runtime | [生命周期：Complete](references/lifecycle.md#complete) |
 | `next <新任务名>` | 在原空间开启下一阶段，可带 BBS / repo 参数 | [阶段：next](references/stages.md#next-规则) |
 | `stage <阶段编号或阶段任务名>` | 切回已记录阶段及其分支 | [阶段：stage](references/stages.md#stage-规则) |
@@ -119,7 +119,7 @@ description: "当处理 /Users/wuyongli/Documents/sg-project/_workspace 下的�
 - `review --code-only` 不读取 index / plan / progress / decision-log，不复用历史需求判断，仅用 meta 定位仓库和记录分支；结论不代表需求完整性或上线验收。
 - Code Only 由主 Agent 按[独立审查与接续](references/review.md#独立审查与接续)派发新上下文只读 Agent，按仓库或关联仓库组并行并核对跨仓契约。主 Agent 按已有授权接续修复或测试收敛，验证后补审受影响差异并汇总。
 - 审查对象固定为 `meta.yaml` 记录的本地任务分支；已提交改动使用三点比较 `origin/<远程主分支>...<本地任务分支>`，工作区改动补充检查。远程同名任务分支只提示落后或分叉，不替代审查对象。
-- `fix` 是独立的外部审查意见处理指令，包含当前范围内明确问题的修复、验证、普通推送，以及按每个收件人、每个 PR 一条消息的钉钉回复；一次调用完成全流程。本轮明确“先不发消息 / 只复核 / 不改代码 / 不推送”时按限制执行。姓名与目标仅约束本轮，不保存仓库审查人配置。PR 标题与链接按[阶段 PR 记录](references/publish-sync.md#pr-记录与复用)优先复用。
+- `fix` 包含当前范围内明确问题的修复、验证、普通推送、对应 PR 的处理结果评论，以及每个收件人、每个 PR 一条钉钉回复。推送与评论分别回读确认，本轮更窄限制优先；仅要求发送现有结果时走钉钉发送子集。姓名与目标仅约束本轮，不保存仓库审查人配置。PR 身份按[阶段 PR 记录](references/publish-sync.md#pr-记录与复用)优先复用，评论回写与去重见[外部审查意见](references/review-feedback.md#pr-处理结果评论)。
 - 不凭泛泛建议或猜测认定缺陷；基于真实 diff、项目规则和代码路径，区分明确问题、风险与待确认项。输出格式由审查参考统一维护。
 
 ### Bug 与公示文档
